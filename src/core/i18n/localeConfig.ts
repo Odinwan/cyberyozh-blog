@@ -8,29 +8,27 @@ export type SupportedLocale = (typeof supportedLocales)[number];
 
 export const ogLocales: Record<SupportedLocale, string> = { en: "en_US", ru: "ru_RU" };
 
-export const LOCALE_HEADER = "x-app-locale";
+export const LOCALE_HEADER = "x-postfeed-locale";
 
 export function isSupportedLocale(value: string | null | undefined): value is SupportedLocale {
   return supportedLocales.includes(value as SupportedLocale);
 }
 
-function firstSegment(pathname: string): string {
-  return pathname.split("/")[1] ?? "";
-}
-
+/** `/ru/post-1` → `ru`; `/post-1` → null. */
 export function getLocaleFromPathname(pathname: string): SupportedLocale | null {
-  const segment = firstSegment(pathname);
-  return isSupportedLocale(segment) ? segment : null;
+  const prefix = /^\/([^/]+)/.exec(pathname)?.[1];
+  return isSupportedLocale(prefix) ? prefix : null;
 }
 
+/** `/ru/post-1` → `/post-1`, `/ru` → `/`. */
 export function stripLocalePrefix(pathname: string): string {
   const locale = getLocaleFromPathname(pathname);
-  if (!locale) return pathname;
-  return pathname.slice(locale.length + 1) || "/";
+  return locale ? pathname.slice(locale.length + 1) || "/" : pathname;
 }
 
+/** The default locale has no prefix: `/post-1` stays, `ru` makes it `/ru/post-1`. */
 export function addLocalePrefix(pathname: string, locale: SupportedLocale): string {
-  const normalized = pathname.startsWith("/") ? pathname : `/${pathname}`;
-  if (locale === defaultLocale) return normalized;
-  return normalized === "/" ? `/${locale}` : `/${locale}${normalized}`;
+  const path = `/${pathname.replace(/^\/+/, "")}`;
+  if (locale === defaultLocale) return path;
+  return path === "/" ? `/${locale}` : `/${locale}${path}`;
 }

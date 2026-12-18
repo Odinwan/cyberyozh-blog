@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-import { useRouter } from "@/core/i18n/navigation";
+import { useLocalizedPush } from "@/core/i18n/navigation";
 
 interface ArrowTargets {
   prev?: string | null;
@@ -18,7 +18,7 @@ function isInteractiveTarget(target: EventTarget | null) {
 }
 
 export function useArrowKeyNavigation({ prev, next }: ArrowTargets) {
-  const router = useRouter();
+  const push = useLocalizedPush();
 
   // Layout effect: with useEffect the next post is already on screen while the previous
   // one's listener still answers the keys.
@@ -32,10 +32,10 @@ export function useArrowKeyNavigation({ prev, next }: ArrowTargets) {
       if (!href) return;
 
       event.preventDefault();
-      router.push(href);
+      push(href);
     }
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [router, prev, next]);
+  }, [push, prev, next]);
 }

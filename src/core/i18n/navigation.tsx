@@ -1,8 +1,8 @@
 "use client";
 
 import NextLink from "next/link";
-import { useRouter as useNextRouter } from "next/navigation";
-import { useMemo, type ComponentProps } from "react";
+import { useRouter } from "next/navigation";
+import type { ComponentProps } from "react";
 import { addLocalePrefix, getLocaleFromPathname, type SupportedLocale } from "./localeConfig";
 import { useLocale } from "./useLocale";
 
@@ -22,19 +22,9 @@ export function Link({ href, ...props }: LinkProps) {
   return <NextLink href={localizeHref(href, locale)} {...props} />;
 }
 
-export function useRouter() {
-  const router = useNextRouter();
+/** router.push for a path without a locale, as `routes` builds them. */
+export function useLocalizedPush() {
+  const router = useRouter();
   const locale = useLocale();
-
-  return useMemo(
-    () => ({
-      ...router,
-      push: (href: string, options?: Parameters<typeof router.push>[1]) =>
-        router.push(localizeHref(href, locale), options),
-      replace: (href: string, options?: Parameters<typeof router.replace>[1]) =>
-        router.replace(localizeHref(href, locale), options),
-      prefetch: (href: string) => router.prefetch(localizeHref(href, locale)),
-    }),
-    [router, locale],
-  );
+  return (href: string) => router.push(localizeHref(href, locale));
 }

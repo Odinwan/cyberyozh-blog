@@ -2,7 +2,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { useArrowKeyNavigation } from "./useArrowKeyNavigation";
 
 const push = vi.fn();
-vi.mock("@/core/i18n/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("@/core/i18n/navigation", () => ({ useLocalizedPush: () => push }));
 
 function Harness({ prev, next }: { prev?: string | null; next?: string | null }) {
   useArrowKeyNavigation({ prev, next });

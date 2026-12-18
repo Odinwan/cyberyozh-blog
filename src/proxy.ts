@@ -18,6 +18,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Every page path; not Next internals and not files (robots.txt, sitemap.xml, icons).
+  // Every page path; not Next internals and not files (robots.txt, sitemap.xml).
   matcher: ["/((?!_next/|api/|.*\\.[\\w]+$).*)"],
 };

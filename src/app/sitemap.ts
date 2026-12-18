@@ -1,19 +1,19 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/core/config/site";
+import { absoluteUrl } from "@/core/config/site";
 import { addLocalePrefix, supportedLocales } from "@/core/i18n/localeConfig";
 import { getPostIds } from "@/domain/posts/server";
 import { routes } from "@/site/routes";
 
-type Entry = MetadataRoute.Sitemap[number];
+export const dynamic = "force-static";
 
-const absolute = (path: string) => new URL(path, site.url).toString();
+type Entry = MetadataRoute.Sitemap[number];
 
 function localized(path: string, extra: Omit<Entry, "url" | "alternates">): Entry[] {
   const languages = Object.fromEntries(
-    supportedLocales.map((locale) => [locale, absolute(addLocalePrefix(path, locale))]),
+    supportedLocales.map((locale) => [locale, absoluteUrl(addLocalePrefix(path, locale))]),
   );
   return supportedLocales.map((locale) => ({
-    url: absolute(addLocalePrefix(path, locale)),
+    url: absoluteUrl(addLocalePrefix(path, locale)),
     alternates: { languages },
     ...extra,
   }));

@@ -1,14 +1,24 @@
 import type { NextConfig } from "next";
+import { parseServerEnv } from "./src/core/config/env";
 import { publicRewrites } from "./src/site/routes";
 
+const { STATIC_EXPORT, BASE_PATH } = parseServerEnv({
+  STATIC_EXPORT: process.env.STATIC_EXPORT,
+  BASE_PATH: process.env.BASE_PATH,
+});
+
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // GitHub Pages gets plain files; everywhere else the Node server with proxy and ISR.
+  output: STATIC_EXPORT ? "export" : "standalone",
+  basePath: BASE_PATH,
   // No images on the site: keeps sharp and libvips (~30 MB) out of the standalone output.
   images: { unoptimized: true },
   outputFileTracingExcludes: { "*": ["**/node_modules/sharp/**/*", "**/node_modules/@img/**/*"] },
-  async rewrites() {
-    return publicRewrites();
-  },
+  ...(!STATIC_EXPORT && {
+    async rewrites() {
+      return publicRewrites();
+    },
+  }),
   // proxy.ts drops a trailing slash in the same 308 that fixes the rest of the URL.
   skipTrailingSlashRedirect: true,
   reactCompiler: true,

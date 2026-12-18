@@ -5,7 +5,7 @@ import { getServerT, localeParam } from "@/core/i18n/server";
 import { fontVariables } from "@/core/styles/fonts";
 import { colors } from "@/core/styles/tokens";
 import { SiteHeader } from "@/site/components/layout/SiteHeader";
-import { baseOpenGraph } from "@/site/lib/metadata";
+import { baseOpenGraph, siteIcons } from "@/site/lib/metadata";
 import { Providers } from "../providers";
 import "../globals.css";
 
@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     title: { default: t("site.name"), template: `%s · ${t("site.name")}` },
     description: t("site.description"),
     openGraph: baseOpenGraph(locale),
+    icons: siteIcons,
   };
 }
 

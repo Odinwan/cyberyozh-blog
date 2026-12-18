@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { site } from "@/core/config/site";
+import { absoluteUrl } from "@/core/config/site";
 import { addLocalePrefix } from "@/core/i18n/localeConfig";
 import { getServerT, localeParam } from "@/core/i18n/server";
 import { capitalize, snippet } from "@/core/utils/text";
@@ -51,7 +51,7 @@ export default async function Page({ params }: PageProps<"/[locale]/posts/[id]">
     "@type": "BlogPosting",
     headline: capitalize(post.title),
     articleBody: post.body,
-    url: new URL(addLocalePrefix(routes.post(post.id), locale), site.url).toString(),
+    url: absoluteUrl(addLocalePrefix(routes.post(post.id), locale)),
     commentCount: comments.length,
     author: { "@type": "Person", name: t("article.author", { userId: post.userId }) },
   };

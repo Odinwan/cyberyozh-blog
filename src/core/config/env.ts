@@ -15,6 +15,9 @@ const publicSchema = z.object({
 
 const serverSchema = z.object({
   SITE_URL: url("http://localhost:3000"),
+  // Plain files for GitHub Pages: no server, so no proxy redirects and no ISR.
+  STATIC_EXPORT: z._default(z.stringbool(), false),
+  BASE_PATH: z._default(z.string().check(z.regex(/^(\/[\w.-]+)*$/)), ""),
 });
 
 type Source = Record<string, string | undefined>;

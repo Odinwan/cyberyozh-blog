@@ -1,0 +1,67 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Static build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      - run: npm run build
+        env:
+          STATIC_EXPORT: "true"
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - name: Move pages to their public URLs
+        # Next exports en/posts/1.html; without the proxy and rewrites it has to be post-1.html.
+        working-directory: out
+        run: |
+          for locale in en ru; do
+            prefix=""
+            [ "$locale" = en ] || prefix="$locale/"
+            for page in "$locale"/posts/*.html; do
+              id=$(basename "$page" .html)
+              from="$locale/posts/$id"
+              to="${prefix}post-$id"
+              mv "$from.html" "$to.html"
+              mv "$from.txt" "$to.txt"
+              mv "$from/comments.html" "$to-comments.html"
+              mv "$from/comments.txt" "$to-comments.txt"
+              # What is left are the prefetch files of client-side navigation.
+              mv "$from/comments" "$to-comments"
+              mv "$from" "$to"
+            done
+            rm -r "$locale/posts"
+          done
+          mv en.html index.html
+          mv en.txt index.txt
+          mv en/__next.* .
+          rmdir en
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -2,6 +2,8 @@
 
 Сайт на данных [JSONPlaceholder](https://jsonplaceholder.typicode.com/): лента постов, страница поста, комментарии с формой. Интерфейс на английском и русском.
 
+Демо: [odinwan.github.io/cyberyozh-blog](https://odinwan.github.io/cyberyozh-blog/), статическая копия на GitHub Pages (чем она отличается, в разделе «GitHub Pages»).
+
 | URL                                              | Что там                                                       |
 | ------------------------------------------------ | ------------------------------------------------------------- |
 | `/` · `/ru`                                      | 12 постов со сниппетами, кнопка **Show more** грузит ещё 12   |
@@ -20,12 +22,14 @@ npm run build && npm start                 # прод-сборка
 
 Переменные необязательные, шаблон в `.env.example`:
 
-| Переменная            | По умолчанию                           | Для чего                                 |
-| --------------------- | -------------------------------------- | ---------------------------------------- |
-| `SITE_URL`            | `http://localhost:3000`                | canonical, hreflang, Open Graph, sitemap |
-| `NEXT_PUBLIC_API_URL` | `https://jsonplaceholder.typicode.com` | API для сервера и браузера               |
+| Переменная            | По умолчанию                           | Для чего                                    |
+| --------------------- | -------------------------------------- | ------------------------------------------- |
+| `SITE_URL`            | `http://localhost:3000`                | canonical, hreflang, Open Graph, sitemap    |
+| `NEXT_PUBLIC_API_URL` | `https://jsonplaceholder.typicode.com` | API для сервера и браузера                  |
+| `STATIC_EXPORT`       | `false`                                | статические файлы вместо Node-сервера       |
+| `BASE_PATH`           | пусто                                  | префикс адресов, на Pages `/cyberyozh-blog` |
 
-Обе фиксируются при сборке (страницы пререндерятся, `NEXT_PUBLIC_*` встраивается в JS), поэтому в Docker это build args: `docker build --build-arg SITE_URL=https://example.com .`
+Все фиксируются при сборке (страницы пререндерятся, `NEXT_PUBLIC_*` встраивается в JS), поэтому в Docker `SITE_URL` и `NEXT_PUBLIC_API_URL` передаются как build args: `docker build --build-arg SITE_URL=https://example.com .`
 
 Проверки:
 
@@ -36,6 +40,10 @@ npm run typecheck && npm run lint && npm test && npm run test:e2e
 - Vitest: роутинг, сервисы, схемы, паритет словарей, утилиты, хранилище комментариев.
 - Playwright идёт по прод-сборке и не зависит от JSONPlaceholder: поднимает `e2e/mockApi.mjs` с тем же контрактом и собирает приложение на него. Сборка пишется в `.next`, так что после e2e для живых данных снова `npm run build`.
 - В CI ещё собирается Docker-образ и проверяется на настоящем API.
+
+### GitHub Pages
+
+Pages отдаёт только файлы, поэтому workflow `pages.yml` собирает статическую копию (`STATIC_EXPORT=true`) и переносит страницы с внутренних путей (`en/posts/1.html`) на публичные (`post-1.html`). Show more, комментарии, языки и стрелки работают так же. Без сервера теряется то, что делает proxy и ISR: внутренние адреса вроде `/posts/1` отвечают 404 вместо 308, страница 404 всегда на английском, данные застывают на момент сборки. Полная версия запускается через Docker или `npm start`.
 
 ## Роутинг
 

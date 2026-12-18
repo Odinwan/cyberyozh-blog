@@ -1,0 +1,5 @@
+# LF everywhere, also on Windows checkouts (core.autocrlf would turn files into CRLF:
+# Prettier then flags every file, and shell lines in the Dockerfile break in Linux).
+* text=auto eol=lf
+*.ico binary
+*.png binary

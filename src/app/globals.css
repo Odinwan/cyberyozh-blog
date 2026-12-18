@@ -1,0 +1,68 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  font: var(--mui-font-body1);
+  letter-spacing: 0.00938em;
+  color: var(--mui-palette-text-primary);
+  background-color: var(--mui-palette-background-default);
+}
+
+::selection {
+  background: rgb(var(--mui-palette-primary-mainChannel) / 0.18);
+}
+
+@keyframes comment-flash {
+  from {
+    background-color: rgb(var(--mui-palette-primary-mainChannel) / 0.14);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+/* Scrollbar in the theme's primary colour (MUI publishes it as --mui-palette-*). Standard
+   properties cover Chrome/Edge 121+ and Firefox; Chromium then ignores ::-webkit-scrollbar. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--mui-palette-primary-mainChannel) / 0.35) transparent;
+}
+
+/* Safari has no scrollbar-color yet. */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    /* A transparent border clipped away makes the thumb float off the edge. */
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    background-color: rgb(var(--mui-palette-primary-mainChannel) / 0.35);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--mui-palette-primary-mainChannel) / 0.6);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--mui-palette-primary-main);
+  }
+}
